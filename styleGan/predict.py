@@ -1,73 +1,60 @@
 from tensorflow import keras
-import tensorflow as tf
 from train import Generator
-import numpy as np
-import matplotlib.pyplot as plt
-from fastapi import APIRouter, Depends, HTTPException
-from fastapi.responses import FileResponse
-from pydantic import BaseModel
-import uvicorn
-
-
-app = APIRouter()
 
 monet_generator = Generator()
-monet_generator.load_weights("generator_monet_w_00.h5")
+monet_generator.load_weights("styleGan/generator_monet_w_00.h5")
+
+import tensorflow as tf
+
+DATA_PATH = r"data"
+MONET_FILENAMES = tf.io.gfile.glob(str(DATA_PATH + "/monet_jpg/*.jpg"))
+IMAGE_FILENAMES = tf.io.gfile.glob(str(DATA_PATH + "/photo_jpg/*jpg"))
+IMAGE_SIZE = [256, 256]
+AUTOTUNE = tf.data.experimental.AUTOTUNE
 
 
-class ImageData(BaseModel):
-    image: bytes
-
-
-@app.post("/process_image/")
-async def process_image(image_data: ImageData):
-    # Decode the uploaded image
-    image = tf.image.decode_image(image_data.image, channels=3)
+def decode_image(image):
+    image = tf.image.decode_jpeg(image, channels=3)
     image = (tf.cast(image, tf.float32) / 127.5) - 1
-    image = tf.image.resize(image, [256, 256])
-    image = tf.expand_dims(image, axis=0)  # Add a batch dimension
-
-    # Generate Monet-style image
-    prediction = monet_generator(image)
-
-    # You can save the prediction as an image file if needed
-    # tf.keras.preprocessing.image.save_img("monet_style_image.jpg", prediction[0])
-
-    # Convert the prediction to bytes for response
-    prediction_bytes = tf.image.encode_jpeg(
-        tf.cast(prediction[0] * 127.5 + 127.5, tf.uint8)
-    )
-
-    return {"prediction": prediction_bytes}
+    image = tf.reshape(image, [*IMAGE_SIZE, 3])
+    return image
 
 
-if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+def read_tfrecord(example):
+    tfrecord_format = {
+        "image_name": tf.io.FixedLenFeature([], tf.string),
+        "image": tf.io.FixedLenFeature([], tf.string),
+        "target": tf.io.FixedLenFeature([], tf.string),
+    }
+    example = tf.io.parse_single_example(example, tfrecord_format)
+    image = decode_image(example["image"])
+    return image
 
 
-# def predict(image):
-#     image = tf.expand_dims(image, axis=0)  # Add a batch dimension
-#     prediction = monet_generator(image)
-
-#     plt.subplot(1, 2, 1)
-#     plt.title("Original Photo")
-#     plt.imshow(image[0] * 0.5 + 0.5)
-
-#     plt.subplot(1, 2, 2)
-#     plt.title("Monet-esque Photo")
-#     plt.imshow(prediction[0] * 0.5 + 0.5)
-#     plt.show()
+def load_dataset(filenames, labelled=True, ordered=False):
+    dataset = tf.data.Dataset.from_tensor_slices(filenames)
+    dataset = dataset.map(lambda x: tf.io.read_file(x), num_parallel_calls=AUTOTUNE)
+    dataset = dataset.map(decode_image, num_parallel_calls=AUTOTUNE)
+    if not ordered:
+        dataset = dataset.shuffle(1000)
+    return dataset
 
 
-# def decode_image(image):
-#     IMAGE_SIZE = [256, 256]
-#     image = tf.io.read_file(image_path)
-#     image = tf.image.decode_jpeg(image, channels=3)
-#     image = (tf.cast(image, tf.float32) / 127.5) - 1
-#     image = tf.reshape(image, [*IMAGE_SIZE, 3])
-#     return image
+monet_ds = load_dataset(MONET_FILENAMES, labelled=True).batch(5)
+photo_ds = load_dataset(IMAGE_FILENAMES, labelled=True).batch(5)
 
+import matplotlib.pyplot as plt
+import numpy as np
 
-# image_path = "data/photo_jpg/ff9e94857b.jpg"
-# decoded_image = decode_image(image_path)
-# predict(decoded_image)
+example_monet = next(iter(monet_ds))
+example_photo = next(iter(photo_ds))
+to_monet = monet_generator(example_photo)
+
+plt.subplot(1, 2, 1)
+plt.title("Original Photo")
+plt.imshow(example_photo[0] * 0.5 + 0.5)
+
+plt.subplot(1, 2, 2)
+plt.title("Monet-esque Photo")
+plt.imshow(to_monet[0] * 0.5 + 0.5)
+plt.show()

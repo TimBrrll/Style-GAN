@@ -9,7 +9,7 @@ import os
 
 
 # Env Variables
-DATA_PATH = r"../data"
+DATA_PATH = r"data"
 OUTPUT_CHANNELS = 3
 AUTOTUNE = tf.data.experimental.AUTOTUNE
 
