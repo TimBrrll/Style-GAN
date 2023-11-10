@@ -5,17 +5,18 @@ from train import Generator
 
 import uvicorn
 import tensorflow as tf
-import numpy as np
+import base64
+import io
 
 app = FastAPI()
 
 # Load your Monet Generator model
 monet_generator = Generator()
-monet_generator.load_weights("styleGan/generator_monet_w_00.h5")
+monet_generator.load_weights("styleGan/monet_generator_weights/generator_monet_w_00.h5")
 
 
 class ImageData(BaseModel):
-    image: bytes
+    image: str
 
 
 @app.get("/")
@@ -30,24 +31,28 @@ def update(name: str):
 
 @app.post("/process_image")
 async def process_image(image_data: ImageData):
-    # Decode the uploaded image
-    image = tf.image.decode_image(image_data.image, channels=3)
+    # Decode base64-encoded image
+    image_binary = base64.b64decode(image_data.image)
+    # Convert binary data to a BytesIO object
+    image_io = io.BytesIO(image_binary)
+
+    # Decode the image using TensorFlow
+    image = tf.image.decode_image(image_io.read(), channels=3)
     image = (tf.cast(image, tf.float32) / 127.5) - 1
     image = tf.image.resize(image, [256, 256])
     image = tf.expand_dims(image, axis=0)  # Add a batch dimension
 
     # Generate Monet-style image
     prediction = monet_generator(image)
-
     # You can save the prediction as an image file if needed
     # tf.keras.preprocessing.image.save_img("monet_style_image.jpg", prediction[0])
 
     # Convert the prediction to bytes for response
     prediction_bytes = tf.image.encode_jpeg(
         tf.cast(prediction[0] * 127.5 + 127.5, tf.uint8)
-    )
+    ).numpy()
 
-    return {"prediction": prediction_bytes}
+    return {"prediction": io.BytesIO(prediction_bytes)}
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@ from tensorflow import keras
 from train import Generator
 
 monet_generator = Generator()
-monet_generator.load_weights("styleGan/generator_monet_w_01.h5")
+monet_generator.load_weights("styleGan/monet_generator_weights/generator_monet_w_02.h5")
 
 import tensorflow as tf
 
