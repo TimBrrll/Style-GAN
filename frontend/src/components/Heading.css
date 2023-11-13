@@ -3,4 +3,9 @@
     color: #fff;
     padding: 10px;
     text-align: center;
+    position: fixed;
+    top: 0;
+    height: 15px;
+    left: 0;
+    width: 100%;
 }
