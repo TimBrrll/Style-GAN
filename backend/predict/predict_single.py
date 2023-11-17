@@ -1,5 +1,5 @@
 from tensorflow import keras
-from styleGan.train.train import Generator
+from backend.train.train import Generator
 
 monet_generator = Generator()
 monet_generator.load_weights("styleGan/monet_generator_weights/generator_monet_w_02.h5")

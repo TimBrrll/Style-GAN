@@ -1,4 +1,6 @@
 import React, { ChangeEvent, useState, useEffect } from 'react';
+import './ImageUpload.css'; // Import the CSS file
+
 
 interface ImageUploaderProps {
     onImageUpload: (file: File) => void;
@@ -26,24 +28,16 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ onImageUpload }) => {
 
             img.onload = () => {
                 const canvas = document.createElement('canvas');
-                const maxWidth = 600; // Set your desired maximum width
-                const maxHeight = 600; // Set your desired maximum height
+                const maxWidth = 800;
+                const maxHeight = 800;
 
                 let width = img.width;
                 let height = img.height;
 
-                // Calculate new dimensions while maintaining aspect ratio
-                if (width > height) {
-                    if (width > maxWidth) {
-                        height *= maxWidth / width;
-                        width = maxWidth;
-                    }
-                } else {
-                    if (height > maxHeight) {
-                        width *= maxHeight / height;
-                        height = maxHeight;
-                    }
-                }
+                const scaleFactor = Math.min(maxWidth / width, maxHeight / height);
+
+                width *= scaleFactor;
+                height *= scaleFactor;
 
                 canvas.width = width;
                 canvas.height = height;

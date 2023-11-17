@@ -1,4 +1,6 @@
 /* Add this to your existing CSS or create a new CSS file */
+
+/* Fixed header and input */
 .image-container {
     display: flex;
     flex-direction: column;
@@ -11,14 +13,21 @@
     position: fixed;
     top: 0;
     left: 0;
+    padding-top: 50px;
+    /* Adjust top padding to create space for header */
 }
 
-.h2 {
-    margin-bottom: 10px;
-    /* Adjust the margin as needed */
+h2 {
+    /* Adjust the margin and other styles as needed */
 }
 
 input {
     margin-bottom: 10px;
     /* Adjust the margin as needed */
+}
+
+/* Image below header and input */
+.image-container img {
+    margin-top: 100px;
+    /* Adjust the margin top for image */
 }
