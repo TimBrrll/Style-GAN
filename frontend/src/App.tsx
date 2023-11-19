@@ -24,15 +24,13 @@ const App: React.FC = () => {
     // Your image upload logic
   };
 
-  const callCycleGANAPI = async (imageUrl: string): Promise<string> => {
-    // Your Cycle GAN API call logic
-  };
+
 
   return (
     <div>
       <Header />
       <main>
-        <ImageUploader onImageUpload={handleImageUpload} />
+        <ImageUploader onImageUpload={handleImageUpload} onAlteredImageReceived={setAlteredImage} />
       </main>
       <Footer />
     </div>

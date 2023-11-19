@@ -3,18 +3,20 @@
 /* Fixed header and input */
 .image-container {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    justify-content: space-between;
+    /* Adjust as needed */
     align-items: center;
-    justify-content: center;
-    height: 100vh;
-    /* Set the height to 100% of the viewport height */
-    width: 50vw;
-    /* Set the width to 50% of the viewport width */
-    position: fixed;
-    top: 0;
-    left: 0;
-    padding-top: 50px;
-    /* Adjust top padding to create space for header */
+    /* Adjust as needed */
+    margin-bottom: 20px;
+    /* Optional: Add margin between the images */
+}
+
+.image-container img {
+    max-width: 100%;
+    /* Ensure images don't exceed their container width */
+    height: auto;
+    /* Maintain aspect ratio */
 }
 
 h2 {
