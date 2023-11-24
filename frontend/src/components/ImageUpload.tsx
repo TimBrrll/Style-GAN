@@ -1,5 +1,4 @@
 import React, { ChangeEvent, useState, useEffect } from 'react';
-import './ImageUpload.css'; // Import the CSS file
 
 interface ImageUploaderProps {
     onImageUpload: (file: File) => void;
@@ -67,13 +66,20 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ onImageUpload, onAlteredI
 
     const callCycleGANAPI = async (base64Image: string): Promise<string> => {
         try {
-            const response = await fetch("http://127.0.0.1:3000/process_image", {
+            console.log(JSON.stringify({ "image": base64Image }));
+            const response = await fetch("http://127.0.0.1:3000/process_image_pt", {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
 
-                body: JSON.stringify({ "image": base64Image }), // Send the base64 encoded image to the backend
+                body: JSON.stringify(
+                    {
+                        "image": base64Image,
+                        // "weights": "monet_generator_weights/TensorFlow/generator_monet_w_00.h5"
+                        "weights": "monet_generator_weights/PyTorch/checkpoint4.ckpt",
+                    }
+                ),
             });
 
             if (!response.ok) {
@@ -162,12 +168,34 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ onImageUpload, onAlteredI
     }, [selectedFile]);
 
     return (
-        <div className="image-container">
-            <h2>Upload Image</h2>
-            <input type="file" accept="image/*" onChange={handleFileChange} />
-            {resizedImage && <img src={resizedImage} alt="Resized" />}
-            {alteredImage && <img src={alteredImage} alt="Altered" />} {/* Display the altered image */}
+
+        <div className="grid grid-cols-2">
+            <div className="grid text-center items-center h-20 text-3xl font-bold border border-gray-300 p-4">Upload Image</div>
+            <div className="grid text-center items-center h-20 text-3xl font-bold border border-gray-300 p-4">Changed Image</div>
+
+            <div className="grid text-center items-center h-20 font-bold border border-gray-300 p-4">
+                <input type="file" accept="image/*" onChange={handleFileChange} className="justify-self-center place-self-center " />
+            </div>
+            <div className="grid text-center items-center border border-gray-300">
+                This is the monet-esque picture, created by AI
+            </div>
+            <div className="grid border border-gray-300 p-4 h-screen">
+                {resizedImage && <img src={resizedImage} alt="Resized" className="justify-self-center" />}
+            </div>
+            <div className="grid border border-gray-300 p-4 h-screen">
+                {alteredImage && <img src={alteredImage} alt="Altered" className="justify-self-center" />}
+            </div>
         </div>
+        // <div className="grid-container">
+        //     {/* <div className="original-image-container"> */}
+        //     <h2>Upload Image</h2>
+        //     <h2>Changed Image</h2>
+        //     <input type="file" accept="image/*" onChange={handleFileChange} />
+        //     <div>This is the monet-esque picture, created by AI</div>
+        //     {/* <input type="file" accept="image/*" onChange={handleFileChange} />\\ */}
+        //     {resizedImage && <img src={resizedImage} alt="Resized" />}
+        //     {alteredImage && <img src={alteredImage} alt="Altered" />}
+        // </div>
     );
 };
 

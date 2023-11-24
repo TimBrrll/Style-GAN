@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import Header from './components/Header.tsx';
 import Footer from './components/Footer.tsx';
 import ImageUploader from './components/ImageUpload.tsx';
+import Sidebar from './components/SideBar.tsx';
 
 
 const App: React.FC = () => {
@@ -25,14 +26,22 @@ const App: React.FC = () => {
   };
 
 
-
   return (
-    <div>
+    <div className="flex flex-col min-h-screen w-full ">
       <Header />
-      <main>
-        <ImageUploader onImageUpload={handleImageUpload} onAlteredImageReceived={setAlteredImage} />
-      </main>
+      <div className="flex flex-1">
+        <Sidebar />
+        <div className="flex-1">
+          <ImageUploader onImageUpload={handleImageUpload} onAlteredImageReceived={setAlteredImage} />
+        </div>
+      </div>
       <Footer />
+      {/* <Header />
+      <div className="bg-green-300">
+        <Sidebar />
+        <ImageUploader onImageUpload={handleImageUpload} onAlteredImageReceived={setAlteredImage} />
+      </div>
+      <Footer /> */}
     </div>
   );
 };

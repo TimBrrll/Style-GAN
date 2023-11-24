@@ -1,35 +1,40 @@
-/* Add this to your existing CSS or create a new CSS file */
-
-/* Fixed header and input */
-.image-container {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    /* Adjust as needed */
-    align-items: center;
-    /* Adjust as needed */
-    margin-bottom: 20px;
-    /* Optional: Add margin between the images */
+.grid-container {
+    width: 2500px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    grid-template-areas: ". . " ". ." ". . ";
+    grid-column-gap: 20px;
+    grid-row-gap: 20px;
+    justify-items: center;
+    align-items: stretch;
 }
 
-.image-container img {
-    max-width: 100%;
-    /* Ensure images don't exceed their container width */
-    height: auto;
-    /* Maintain aspect ratio */
+.grid-container h2 {
+    /* Reset default margin */
+    text-align: center;
+    /* Center the text horizontally */
 }
 
-h2 {
-    /* Adjust the margin and other styles as needed */
+/* .grid-container input {
+    text-align: center;
+    width: 20%;
+    background-color: #ffffff;
+    border: none;
+    color: white;
+    padding: 16px 32px;
+    text-align: center;
+    font-size: 16px;
+    margin: 4px 2px;
+    opacity: 0.6;
+    transition: 0.3s;
+    display: inline-block;
+    text-decoration: none;
+    cursor: pointer;
+} */
+
+.grid-container input:hover {
+    opacity: 1
 }
 
-input {
-    margin-bottom: 10px;
-    /* Adjust the margin as needed */
-}
-
-/* Image below header and input */
-.image-container img {
-    margin-top: 100px;
-    /* Adjust the margin top for image */
-}
+</style></head><body><h2>Animated Button - Fade in Effect</h2><button class="button">Hover Over Me</button></body></html>

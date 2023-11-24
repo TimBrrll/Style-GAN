@@ -1,0 +1,14 @@
+gen_name: unet
+num_resblocks: 6
+hid_channels: 64
+lr: 0.0002
+betas:
+- 0.5
+- 0.999
+lambda_idt: 0.5
+lambda_cycle:
+- 10
+- 10
+buffer_size: 100
+num_epochs: 18
+decay_epochs: 18
