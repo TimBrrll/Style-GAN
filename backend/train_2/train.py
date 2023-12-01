@@ -546,7 +546,7 @@ def run_training():
         # the size of the buffer that stores previously generated images
         "buffer_size": 100,
         # the number of epochs for training
-        "num_epochs": 7 if not DEBUG else 2,
+        "num_epochs": 18 if not DEBUG else 2,
         # the number of epochs before starting the learning rate decay
         "decay_epochs": 18 if not DEBUG else 1,
     }
@@ -565,7 +565,7 @@ def run_training():
         "limit_train_batches": 1.0 if not DEBUG else 2,
         "limit_predict_batches": 1.0 if not DEBUG else 5,
         # the maximum amount of time for training, in case we exceed run-time of 5 hours
-        "max_time": {"hours": 15, "minutes": 0},
+        "max_time": {"hours": 48, "minutes": 0},
         # use a small subset of photos for validation/testing (we limit here for flexibility)
         "limit_val_batches": 1,
         "limit_test_batches": 5,
@@ -583,9 +583,9 @@ def run_training():
     trainer.fit(
         model,
         train_loader,
-        ckpt_path="monet_generator_weights/PyTorch/checkpoint4.ckpt",
+        ckpt_path="monet_generator_weights/PyTorch/checkpoint5.ckpt",
     )
-    trainer.save_checkpoint("monet_generator_weights/PyTorch/checkpoint5.ckpt")
+    trainer.save_checkpoint("monet_generator_weights/PyTorch/checkpoint6.ckpt")
 
 
 if __name__ == "__main__":

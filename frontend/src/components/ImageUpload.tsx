@@ -1,11 +1,14 @@
 import React, { ChangeEvent, useState, useEffect } from 'react';
+import { Weight } from '../types';
 
 interface ImageUploaderProps {
     onImageUpload: (file: File) => void;
     onAlteredImageReceived: (imageUrl: string) => void;
+    selectedWeight: Weight;
 }
 
-const ImageUploader: React.FC<ImageUploaderProps> = ({ onImageUpload, onAlteredImageReceived }) => {
+
+const ImageUploader: React.FC<ImageUploaderProps> = ({ onImageUpload, onAlteredImageReceived, selectedWeight }) => {
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [resizedImage, setResizedImage] = useState<string | null>(null);
     const [alteredImage, setAlteredImage] = useState<string | null>(null);
@@ -31,7 +34,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ onImageUpload, onAlteredI
             try {
                 const base64Image = await encodeImageToBase64(file);
                 onImageUpload(file);
-                const alteredImageUrl = await callCycleGANAPI(base64Image);
+                const alteredImageUrl = await callCycleGANAPI(base64Image, selectedWeight.path);
                 const decodedAlteredImage = decodeBase64Image(alteredImageUrl);
                 setAlteredImage(decodedAlteredImage);
                 onAlteredImageReceived(decodedAlteredImage); // Pass the altered image URL to the parent component
@@ -64,7 +67,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ onImageUpload, onAlteredI
         });
     };
 
-    const callCycleGANAPI = async (base64Image: string): Promise<string> => {
+    const callCycleGANAPI = async (base64Image: string, weights: string): Promise<string> => {
         try {
             console.log(JSON.stringify({ "image": base64Image }));
             const response = await fetch("http://127.0.0.1:3000/process_image_pt", {
@@ -77,7 +80,7 @@ const ImageUploader: React.FC<ImageUploaderProps> = ({ onImageUpload, onAlteredI
                     {
                         "image": base64Image,
                         // "weights": "monet_generator_weights/TensorFlow/generator_monet_w_00.h5"
-                        "weights": "monet_generator_weights/PyTorch/checkpoint4.ckpt",
+                        "weights": weights,
                     }
                 ),
             });

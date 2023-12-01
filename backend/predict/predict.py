@@ -1,12 +1,12 @@
 from fastapi import FastAPI, UploadFile, File
 from pydantic import BaseModel
-from backend.train.train import Generator
 
 from backend.train_2.train import CycleGAN
 from PIL import Image
 from io import BytesIO
 import os
-import tensorflow as tf
+
+# import tensorflow as tf
 from fastapi.middleware.cors import CORSMiddleware
 import torchvision.transforms as transforms
 import base64
@@ -21,7 +21,7 @@ app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -148,7 +148,7 @@ async def process_pytorch_image(image_data: ImageData):
 
 @app.get("/weight_options")
 async def get_weights():
-    folder_path = "monet_generator_weights/TensorFlow"
+    folder_path = "monet_generator_weights/PyTorch"
     weight_options = []
 
     for filename in os.listdir(folder_path):

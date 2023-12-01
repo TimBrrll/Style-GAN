@@ -7,8 +7,6 @@ readme = "README.md"
 
 [tool.poetry.dependencies]
 python = "=3.9.18"
-tensorflow = "=2.14.0"
-tensorflow-addons = "=0.22.0"
 uvicorn = "^0.24.0.post1"
 matplotlib = "^3.8.1"
 jupyter = "^1.0.0"
